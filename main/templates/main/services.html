@@ -27,7 +27,7 @@
       "postalCode": "44600",
       "addressRegion": "Bagmati",
       "addressCountry": "NP"
-    },  
+    },
     "geo": {
       "@type": "GeoCoordinates",
       "latitude": "27.7172",
@@ -632,7 +632,7 @@
     document.addEventListener('DOMContentLoaded', function() {
       const hamburger = document.getElementById('hamburger');
       const navList = document.getElementById('nav-list');
-      
+
       if (hamburger && navList) {
         hamburger.addEventListener('click', function () {
           const isOpen = navList.classList.contains('show');
@@ -640,7 +640,7 @@
           this.classList.toggle('active');
           document.body.classList.toggle('menu-open', !isOpen);
         });
-        
+
         // Close menu when clicking on a nav link
         document.querySelectorAll('.nav-list li a').forEach(link => {
           link.addEventListener('click', function() {
@@ -649,7 +649,7 @@
             document.body.classList.remove('menu-open');
           });
         });
-        
+
         // Close menu when clicking outside (on backdrop)
         navList.addEventListener('click', function(e) {
           if (e.target === this) {
@@ -682,14 +682,14 @@
       trainingCards.forEach((card, index) => {
         const cardImage = card.querySelector('.card-image');
         const cardContent = card.querySelector('.card-content');
-        
+
         if (cardImage) {
           // Initial state - hidden and slightly scaled
           gsap.set(cardImage, {
             scale: 1.2,
             opacity: 0
           });
-          
+
           // Animate image on scroll
           gsap.to(cardImage, {
             scrollTrigger: {
@@ -705,7 +705,7 @@
             delay: index * 0.15
           });
         }
-        
+
         if (cardContent) {
           // Animate card content
           gsap.from(cardContent, {
@@ -728,14 +728,14 @@
       healingCards.forEach((card, index) => {
         const cardImage = card.querySelector('.healing-card-image');
         const cardContent = card.querySelector('.healing-card-content');
-        
+
         if (cardImage) {
           // Initial state - hidden and slightly scaled
           gsap.set(cardImage, {
             scale: 1.2,
             opacity: 0
           });
-          
+
           // Animate image on scroll
           gsap.to(cardImage, {
             scrollTrigger: {
@@ -751,7 +751,7 @@
             delay: index * 0.15
           });
         }
-        
+
         if (cardContent) {
           // Animate card content
           gsap.from(cardContent, {
@@ -920,4 +920,3 @@
   </script>
 </body>
 </html>
-

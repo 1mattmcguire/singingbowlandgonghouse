@@ -960,7 +960,7 @@ Since the beginning,<strong>Singing Bowl and Gong House</strong>  has believed i
     document.addEventListener('DOMContentLoaded', function() {
       const hamburger = document.getElementById("hamburger");
       const navList = document.getElementById("nav-list");
-      
+
       if (hamburger && navList) {
         hamburger.addEventListener("click", function () {
           const isOpen = navList.classList.contains("show");
@@ -968,7 +968,7 @@ Since the beginning,<strong>Singing Bowl and Gong House</strong>  has believed i
           this.classList.toggle("active");
           document.body.classList.toggle("menu-open", !isOpen);
         });
-        
+
         // Close menu when clicking on a nav link
         document.querySelectorAll('.nav-list li a').forEach(link => {
           link.addEventListener('click', function() {
@@ -977,7 +977,7 @@ Since the beginning,<strong>Singing Bowl and Gong House</strong>  has believed i
             document.body.classList.remove("menu-open");
           });
         });
-        
+
         // Close menu when clicking outside (on backdrop)
         navList.addEventListener("click", function(e) {
           if (e.target === this) {

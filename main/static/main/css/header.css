@@ -273,11 +273,11 @@ font-family: 'Montserrat', sans-serif;
 /* Mobile responsive for login button */
 @media (max-width: 768px) {
     .login-btn {
-        padding: 7px 16px;
+        padding: 7px 14px;
         font-size: 11px;
         gap: 5px;
     }
-    
+
     .login-btn i {
         font-size: 10px;
     }
@@ -382,14 +382,14 @@ font-family: 'Montserrat', sans-serif;
     .desktop-book {
         display: none;
     }
-    
+
     /* Login button in mobile - ensure it's visible and styled */
     .login-btn {
         padding: 7px 14px;
         font-size: 11px;
         gap: 5px;
     }
-    
+
     /* Header buttons container spacing */
     .header > div:has(.login-btn) {
         gap: 10px;
@@ -466,7 +466,7 @@ font-family: 'Montserrat', sans-serif;
         opacity: 1;
         visibility: visible;
     }
-    
+
     /* Prevent body scroll when menu is open */
     body.menu-open {
         overflow: hidden;
@@ -491,7 +491,7 @@ font-family: 'Montserrat', sans-serif;
     .hamburger span {
         background-color: #f0b746;
     }
-    
+
     .hamburger.active span {
         background-color: #ffffff;
     }
