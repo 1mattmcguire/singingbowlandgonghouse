@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Booking Received</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f0f0f0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1a1a1a;
+      line-height: 1.5;
+    }
+    .wrapper {
+      width: 100%;
+      padding: 24px 12px;
+      background: #f0f0f0;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #ddd;
+    }
+    .header {
+      background: #1a1a1a;
+      color: #ffffff;
+      padding: 20px 24px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      opacity: 0.8;
+    }
+    .body {
+      padding: 24px;
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .details {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 20px;
+    }
+    .details th,
+    .details td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+      vertical-align: top;
+    }
+    .details th {
+      width: 38%;
+      color: #555;
+      font-weight: 600;
+      background: #fafafa;
+    }
+    .message-box {
+      background: #fafafa;
+      border: 1px solid #eee;
+      padding: 14px 16px;
+      margin: 0 0 16px;
+      white-space: pre-wrap;
+    }
+    .footer {
+      background: #fafafa;
+      padding: 14px 24px;
+      font-size: 12px;
+      color: #777;
+      border-top: 1px solid #eee;
+    }
+    @media only screen and (max-width: 620px) {
+      .body { padding: 16px; }
+      .details th, .details td { display: block; width: 100%; }
+      .details th { border-bottom: none; padding-bottom: 2px; }
+      .details td { padding-top: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="container">
+      <div class="header">
+        <h1>New Booking Received</h1>
+        <p>Singing Bowl &amp; Gong House — Admin Notification</p>
+      </div>
+      <div class="body">
+        <div class="badge">Booking #{{ booking_id }}</div>
+
+        <table class="details" role="presentation" cellpadding="0" cellspacing="0">
+          <tr>
+            <th>Customer Name</th>
+            <td>{{ customer_name }}</td>
+          </tr>
+          <tr>
+            <th>Email</th>
+            <td><a href="mailto:{{ customer_email }}">{{ customer_email }}</a></td>
+          </tr>
+          <tr>
+            <th>Phone</th>
+            <td>{{ customer_phone }}</td>
+          </tr>
+          <tr>
+            <th>Booking Date</th>
+            <td>{{ booking_date }}</td>
+          </tr>
+          <tr>
+            <th>Booking Time</th>
+            <td>{{ booking_time }}</td>
+          </tr>
+          <tr>
+            <th>Service</th>
+            <td>{{ service }}</td>
+          </tr>
+          <tr>
+            <th>Session Type</th>
+            <td>{{ session_type }}</td>
+          </tr>
+          <tr>
+            <th>Number of People</th>
+            <td>{{ number_of_people }}</td>
+          </tr>
+          {% if course_selection %}
+          <tr>
+            <th>Course</th>
+            <td>{{ course_selection }}</td>
+          </tr>
+          {% endif %}
+          {% if age %}
+          <tr>
+            <th>Age</th>
+            <td>{{ age }}</td>
+          </tr>
+          {% endif %}
+          {% if medical_condition %}
+          <tr>
+            <th>Medical Condition</th>
+            <td>{{ medical_condition|linebreaksbr }}</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <th>Created Time</th>
+            <td>{{ created_at }}</td>
+          </tr>
+          <tr>
+            <th>Booking ID</th>
+            <td>#{{ booking_id }}</td>
+          </tr>
+        </table>
+
+        <strong>Message</strong>
+        <div class="message-box">{{ message|default:"(No message provided)"|linebreaksbr }}</div>
+      </div>
+      <div class="footer">
+        Sent automatically from the Singing Bowl &amp; Gong House website.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

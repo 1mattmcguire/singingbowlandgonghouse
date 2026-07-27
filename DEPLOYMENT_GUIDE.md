@@ -81,7 +81,9 @@ Never commit secrets to code! Use environment variables:
 - `DEBUG`
 - `ALLOWED_HOSTS`
 - `DATABASE_URL`
-- `EMAIL_HOST_PASSWORD`
+- `RESEND_API_KEY`
+- `DEFAULT_FROM_EMAIL`
+- `ADMIN_EMAIL`
 
 ### Step 4: Deploy Checklist
 
@@ -159,16 +161,18 @@ Before deploying, make sure:
 - [ ] `ALLOWED_HOSTS` is set correctly
 - [ ] HTTPS/SSL is enabled
 - [ ] Database credentials are secure
-- [ ] Email password is in environment variables
+- [ ] Email password is in environment variables → [ ] `RESEND_API_KEY` is in environment variables
 - [ ] Admin panel has strong password
 - [ ] CSRF protection is enabled (default in Django)
 
 ## 📧 Email Configuration
 
-Your email is already configured! Just make sure:
-- Gmail App Password is in environment variables
-- `EMAIL_HOST_PASSWORD` is set correctly
-- Test email sending after deployment
+Transactional email uses **Resend** (no SMTP). Make sure:
+- Domain `singingbowlandgonghouse.com` is verified in Resend
+- `RESEND_API_KEY` is set in environment variables
+- `DEFAULT_FROM_EMAIL=healing@singingbowlandgonghouse.com`
+- `ADMIN_EMAIL=healing@singingbowlandgonghouse.com`
+- Test after deploy: `python manage.py test_email --to you@example.com`
 
 ## 🆘 Need Help?
 
@@ -176,7 +180,7 @@ Common issues:
 1. **Static files not loading:** Run `collectstatic` command
 2. **500 errors:** Check `DEBUG = False` and `ALLOWED_HOSTS`
 3. **Database errors:** Make sure migrations are run
-4. **Email not working:** Verify App Password is correct
+4. **Email not working:** Verify `RESEND_API_KEY` and domain verification in Resend
 
 ## 💰 Estimated Costs
 

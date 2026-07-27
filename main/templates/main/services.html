@@ -95,8 +95,8 @@
         "position": 1,
         "item": {
           "@type": "Course",
-          "name": "Singing Bowl Teacher Training",
-          "description": "A 6-week immersive certification covering Himalayan bowl techniques, chakra mapping, and session sequencing for transformative sound journeys.",
+          "name": "Basic Singing Bowl and Gong Course",
+          "description": "A 5-day, 4 hours per day basic singing bowl and gong course covering Himalayan bowl techniques, chakra mapping, and session sequencing for transformative sound journeys.",
           "provider": {
             "@type": "Organization",
             "name": "Singing Bowl & Gong House",
@@ -105,7 +105,7 @@
           "hasCourseInstance": {
             "@type": "CourseInstance",
             "courseMode": "Onsite",
-            "courseWorkload": "PT6W",
+            "courseWorkload": "PT20H",
             "location": {
               "@type": "Place",
               "name": "Singing Bowl & Gong House",
@@ -131,8 +131,8 @@
         "position": 2,
         "item": {
           "@type": "Course",
-          "name": "Gong Mastery Training",
-          "description": "A 5-week apprenticeship in symphonic, planetary, and tam-tam gongs with focus on energetic storytelling and client safety.",
+          "name": "Advance Training for Singing Bowl and Gong",
+          "description": "A 5-day, 24-hour advance training covering singing bowl and gong techniques with focus on energetic storytelling and client safety.",
           "provider": {
             "@type": "Organization",
             "name": "Singing Bowl & Gong House",
@@ -141,7 +141,7 @@
           "hasCourseInstance": {
             "@type": "CourseInstance",
             "courseMode": "Onsite",
-            "courseWorkload": "PT5W",
+            "courseWorkload": "PT24H",
             "location": {
               "@type": "Place",
               "name": "Singing Bowl & Gong House",
@@ -167,8 +167,8 @@
         "position": 3,
         "item": {
           "@type": "Course",
-          "name": "Handpan Course",
-          "description": "A beginner-friendly 3-day handpan course (2 hours/day) focused on rhythm, flow, meditation music, and intuitive playing.",
+          "name": "Handpan Training",
+          "description": "A beginner-friendly 3-day handpan training (3 hours/day) focused on rhythm, flow, meditation music, and intuitive playing.",
           "provider": {
             "@type": "Organization",
             "name": "Singing Bowl & Gong House",
@@ -177,7 +177,7 @@
           "hasCourseInstance": {
             "@type": "CourseInstance",
             "courseMode": "Onsite",
-            "courseWorkload": "PT6H",
+            "courseWorkload": "PT9H",
             "location": {
               "@type": "Place",
               "name": "Singing Bowl & Gong House",
@@ -379,15 +379,15 @@
         <!-- Singing Bowl Teacher Training -->
         <div class="training-card">
           <div class="card-image-wrapper">
-            <img src="{% static 'main/images/Singing Bowl Teacher Training.jpeg' %}" alt="Singing Bowl Teacher Training" class="card-image">
+            <img src="{% static 'main/images/Singing Bowl Teacher Training.jpeg' %}" alt="Basic Singing Bowl and Gong Course" class="card-image">
             <div class="card-image-overlay"></div>
           </div>
           <div class="card-badge">
             <i class="fas fa-star"></i>
           </div>
           <div class="card-content">
-            <h3 class="card-title">Singing Bowl Teacher Training</h3>
-            <span class="card-duration">6-WEEK IMMERSIVE CERTIFICATION</span>
+            <h3 class="card-title">Basic Singing Bowl and Gong Course</h3>
+            <span class="card-duration">5 DAYS | 4 HOURS / DAY</span>
             <p class="card-description">
               Master Himalayan bowl techniques, chakra mapping, and session sequencing to craft transformative journeys.
             </p>
@@ -397,7 +397,7 @@
               <li><i class="fas fa-check-circle"></i> Receive certification recognized by global wellness communities</li>
             </ul>
             <div class="card-footer">
-              <a href="#" class="card-btn" onclick="openBookingModal('Courses & Trainings', 'Singing Bowl Course'); return false;">Book Now</a>
+              <a href="#" class="card-btn" onclick="openCourseDetailsModal('singing-bowl-teacher'); return false;">View Details</a>
             </div>
           </div>
         </div>
@@ -405,15 +405,15 @@
         <!-- Gong Mastery Training -->
         <div class="training-card">
           <div class="card-image-wrapper">
-            <img src="{% static 'main/images/Gong Mastery Training.jpeg' %}" alt="Gong Mastery Training" class="card-image">
+            <img src="{% static 'main/images/Gong Mastery Training.jpeg' %}" alt="Advance Training for Singing Bowl and Gong" class="card-image">
             <div class="card-image-overlay"></div>
           </div>
           <div class="card-badge">
             <i class="fas fa-star"></i>
           </div>
           <div class="card-content">
-            <h3 class="card-title">Gong Mastery Training</h3>
-            <span class="card-duration">5-WEEK APPRENTICESHIP</span>
+            <h3 class="card-title">Advance Training for Singing Bowl and Gong</h3>
+            <span class="card-duration">5 DAYS | 24 HOURS</span>
             <p class="card-description">
               Explore symphonic, planetary, and tam-tam gongs with emphasis on energetic storytelling and client safety.
             </p>
@@ -423,7 +423,7 @@
               <li><i class="fas fa-check-circle"></i> Curate immersive group ceremonies</li>
             </ul>
             <div class="card-footer">
-              <a href="#" class="card-btn" onclick="openBookingModal('Courses & Trainings', 'Gong Course'); return false;">Book Now</a>
+              <a href="#" class="card-btn" onclick="openCourseDetailsModal('gong-mastery'); return false;">View Details</a>
             </div>
           </div>
         </div>
@@ -431,15 +431,15 @@
         <!-- Handpan Facilitator Training -->
         <div class="training-card">
           <div class="card-image-wrapper">
-            <img src="{% static 'main/images/Handpan Facilitator Training.jpeg' %}" alt="Handpan Facilitator Training" class="card-image">
+            <img src="{% static 'main/images/Handpan Facilitator Training.jpeg' %}" alt="Handpan Training" class="card-image">
             <div class="card-image-overlay"></div>
           </div>
           <div class="card-badge">
             <i class="fas fa-star"></i>
           </div>
           <div class="card-content">
-            <h3 class="card-title">Handpan Course</h3>
-            <span class="card-duration">3 DAYS | 2 HOURS / DAY</span>
+            <h3 class="card-title">Handpan Training</h3>
+            <span class="card-duration">3 DAYS | 3 HOURS / DAY</span>
             <p class="card-description">
               A beginner-friendly handpan course focused on rhythm, flow, meditation music, and intuitive playing.
             </p>
@@ -450,13 +450,39 @@
               <li><i class="fas fa-check-circle"></i> Using handpan in sound sessions</li>
             </ul>
             <div class="card-footer">
-              <a href="#" class="card-btn" onclick="openBookingModal('Courses & Trainings', 'Handpan Course'); return false;">Book Now</a>
+              <a href="#" class="card-btn" onclick="openCourseDetailsModal('handpan-course'); return false;">View Details</a>
             </div>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- Course Details Modal -->
+  <div class="course-details-modal" id="courseDetailsModal" role="dialog" aria-labelledby="courseDetailsTitle" aria-hidden="true">
+    <div class="course-details-overlay" onclick="closeCourseDetailsModal()"></div>
+    <div class="course-details-container">
+      <button class="course-details-close" onclick="closeCourseDetailsModal()" aria-label="Close details">&times;</button>
+      <div class="course-details-body">
+        <span class="course-details-duration" id="courseDetailsDuration"></span>
+        <h2 class="course-details-title" id="courseDetailsTitle"></h2>
+        <div class="course-details-meta">
+          <div class="course-details-meta-item">
+            <span class="meta-label">Time</span>
+            <span class="meta-value" id="courseDetailsTime"></span>
+          </div>
+          <div class="course-details-meta-item">
+            <span class="meta-label">Price</span>
+            <span class="meta-value course-details-price" id="courseDetailsPrice"></span>
+          </div>
+        </div>
+        <div class="course-details-sections" id="courseDetailsSections"></div>
+        <div class="course-details-actions">
+          <a href="#" class="card-btn course-details-book-btn" id="courseDetailsBookBtn">Book Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Sound Healing Journeys Section -->
   <section class="healing-section">
@@ -602,7 +628,7 @@
           </div>
           <div class="card-content">
             <h3 class="card-title">Handpan Facilitator Training</h3>
-            <span class="card-duration">4-WEEK CREATIVE INTENSIVE</span>
+            <span class="card-duration">3 DAYS | 2 HOURS / DAY</span>
             <p class="card-description">
               Blend melodic handpan flows with breathwork and guided meditation, creating uplifting therapeutic experiences.
             </p>
@@ -917,6 +943,174 @@
     if (yearElement) {
       yearElement.textContent = new Date().getFullYear();
     }
+
+    // Training course details (placeholder copy — replace later)
+    // Training course details
+    const courseDetailsData = {
+      'singing-bowl-teacher': {
+        title: 'Basic Singing Bowl and Gong Course',
+        duration: '5 DAYS | 4 HOURS / DAY',
+        time: '5 days | 4 hours per day',
+        price: '$400 USD',
+        bookingCourse: 'Singing Bowl Course',
+        sections: [
+          {
+            title: 'Why Choose Basic Singing Bowl and Gong Course in Nepal',
+            type: 'text',
+            content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Train in the Himalayan homeland of singing bowls and gongs with lineage-inspired methods, hands-on practice, and certification for future sound leaders.'
+          },
+          {
+            title: 'Who Should Join This Training?',
+            type: 'audience',
+            items: [
+              { role: 'Yoga Teachers', desc: 'Enrich classes with sound meditation and bowl therapy.' },
+              { role: 'Energy & Reiki Healers', desc: 'Amplify energy work with vibrational healing.' },
+              { role: 'Meditation Guides', desc: 'Deepen relaxation with sound therapy techniques.' },
+              { role: 'Therapists & Counselors', desc: 'Support emotional release and mental well-being.' },
+              { role: 'Spiritual Seekers', desc: 'Explore inner peace, healing, and higher consciousness.' }
+            ]
+          },
+          {
+            title: 'What You Will Learn in Basic Singing Bowl and Gong Course in Nepal',
+            type: 'list',
+            items: [
+              'Lorem ipsum dolor sit amet — Himalayan bowl techniques and harmonics',
+              'Chakra mapping and session sequencing for transformative journeys',
+              'Confident facilitation skills and lineage-informed protocols',
+              'Certification recognized by global wellness communities'
+            ]
+          }
+        ]
+      },
+      'gong-mastery': {
+        title: 'Advance Training for Singing Bowl and Gong',
+        duration: '5 DAYS | 24 HOURS',
+        time: '5 days | 24 hours total',
+        price: '$XXX USD',
+        bookingCourse: 'Gong Course',
+        sections: [
+          {
+            title: 'Why Choose Advance Singing Bowl and Gong Training in Nepal',
+            type: 'text',
+            content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Explore advanced singing bowl and gong techniques with emphasis on energetic storytelling and client safety.'
+          },
+          {
+            title: 'Who Should Join This Training?',
+            type: 'audience',
+            items: [
+              { role: 'Yoga Teachers', desc: 'Enrich classes with sound meditation and gong therapy.' },
+              { role: 'Energy & Reiki Healers', desc: 'Amplify energy work with vibrational healing.' },
+              { role: 'Meditation Guides', desc: 'Deepen relaxation with sound therapy techniques.' },
+              { role: 'Therapists & Counselors', desc: 'Support emotional release and mental well-being.' },
+              { role: 'Spiritual Seekers', desc: 'Explore inner peace, healing, and higher consciousness.' }
+            ]
+          },
+          {
+            title: 'What You Will Learn in Advance Singing Bowl and Gong Training in Nepal',
+            type: 'list',
+            items: [
+              'Lorem ipsum — dynamic play patterns for bowls and gongs',
+              'Understand vibrational anatomy',
+              'Curate immersive group ceremonies',
+              'Client safety and energetic storytelling'
+            ]
+          }
+        ]
+      },
+      'handpan-course': {
+        title: 'Handpan Training',
+        duration: '3 DAYS | 3 HOURS / DAY',
+        time: '3 days | 3 hours per day',
+        price: '$XXX USD',
+        bookingCourse: 'Handpan Course',
+        sections: [
+          {
+            title: 'Why Choose Handpan Training in Nepal',
+            type: 'text',
+            content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. A beginner-friendly handpan course focused on rhythm, flow, meditation music, and intuitive playing.'
+          },
+          {
+            title: 'Who Should Join This Training?',
+            type: 'audience',
+            items: [
+              { role: 'Yoga Teachers', desc: 'Enrich classes with sound meditation and handpan flow.' },
+              { role: 'Energy & Reiki Healers', desc: 'Amplify energy work with vibrational healing.' },
+              { role: 'Meditation Guides', desc: 'Deepen relaxation with sound therapy techniques.' },
+              { role: 'Therapists & Counselors', desc: 'Support emotional release and mental well-being.' },
+              { role: 'Spiritual Seekers', desc: 'Explore inner peace, healing, and higher consciousness.' }
+            ]
+          },
+          {
+            title: 'What You Will Learn in Handpan Training in Nepal',
+            type: 'list',
+            items: [
+              'Basic notes, scales, and rhythm patterns',
+              'Healing melodies and meditation music',
+              'Improvisation techniques',
+              'Using handpan in sound sessions'
+            ]
+          }
+        ]
+      }
+    };
+
+    function renderCourseSections(sections) {
+      return sections.map(function(section) {
+        var html = '<div class="course-details-section"><h4>' + section.title + '</h4>';
+        if (section.type === 'text') {
+          html += '<p>' + section.content + '</p>';
+        } else if (section.type === 'audience') {
+          html += '<ul class="course-audience-list">';
+          section.items.forEach(function(item) {
+            html += '<li><strong>' + item.role + ':</strong> ' + item.desc + '</li>';
+          });
+          html += '</ul>';
+        } else if (section.type === 'list') {
+          html += '<ul class="course-learn-list">';
+          section.items.forEach(function(item) {
+            html += '<li><i class="fas fa-check-circle"></i> ' + item + '</li>';
+          });
+          html += '</ul>';
+        }
+        html += '</div>';
+        return html;
+      }).join('');
+    }
+
+    window.openCourseDetailsModal = function(courseId) {
+      const data = courseDetailsData[courseId];
+      const modal = document.getElementById('courseDetailsModal');
+      if (!data || !modal) return;
+
+      document.getElementById('courseDetailsTitle').textContent = data.title;
+      document.getElementById('courseDetailsDuration').textContent = data.duration;
+      document.getElementById('courseDetailsTime').textContent = data.time;
+      document.getElementById('courseDetailsPrice').textContent = data.price;
+      document.getElementById('courseDetailsSections').innerHTML = renderCourseSections(data.sections);
+
+      const bookBtn = document.getElementById('courseDetailsBookBtn');
+      bookBtn.onclick = function(e) {
+        e.preventDefault();
+        closeCourseDetailsModal();
+        openBookingModal('Courses & Trainings', data.bookingCourse);
+      };
+
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    };
+
+    window.closeCourseDetailsModal = function() {
+      const modal = document.getElementById('courseDetailsModal');
+      if (!modal) return;
+      modal.classList.remove('active');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    };
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeCourseDetailsModal();
+    });
   </script>
 </body>
 </html>

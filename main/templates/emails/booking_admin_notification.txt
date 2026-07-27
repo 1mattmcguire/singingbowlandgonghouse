@@ -1,0 +1,31 @@
+NEW BOOKING RECEIVED — Singing Bowl & Gong House
+
+Booking ID: #{{ booking_id }}
+
+Customer Information
+--------------------
+Customer Name: {{ customer_name }}
+Email:         {{ customer_email }}
+Phone:         {{ customer_phone }}
+{% if age %}Age:           {{ age }}
+{% endif %}
+Booking Details
+---------------
+Booking Date:     {{ booking_date }}
+Booking Time:     {{ booking_time }}
+Service:          {{ service }}
+Session Type:     {{ session_type }}
+Number of People: {{ number_of_people }}
+{% if course_selection %}Course:           {{ course_selection }}
+{% endif %}{% if medical_condition %}Medical Condition:
+{{ medical_condition }}
+{% endif %}
+Created Time:     {{ created_at }}
+Booking ID:       #{{ booking_id }}
+
+Message
+-------
+{{ message|default:"(No message provided)" }}
+
+---
+Sent automatically from the Singing Bowl & Gong House website.

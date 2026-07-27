@@ -103,28 +103,66 @@ The application will be available at: `http://127.0.0.1:8000/`
 - **Success Page**: http://127.0.0.1:8000/success/
 - **Admin Panel**: http://127.0.0.1:8000/admin/
 
-## Email Configuration
+## Email Configuration (Resend)
 
-### Development
+This project sends transactional email through the **Resend API** (HTTPS).  
+There is **no SMTP** (`EMAIL_HOST` / Titan / Gmail SMTP are not used).
 
-By default, if `EMAIL_HOST_PASSWORD` is **not** set, the app uses Django’s **console email backend** (emails print to the server console). This is ideal for local development.
+### 1. Create a Resend account
 
-### Production Setup (Recommended)
+1. Sign up at [https://resend.com](https://resend.com)
+2. Create an API key in the Resend dashboard
+3. Add the key to your environment as `RESEND_API_KEY`
 
-**Do not hardcode secrets in `settings.py`.** Configure these environment variables instead (see `.env.example`):
+### 2. Verify your domain
 
-- `SECRET_KEY`
-- `DEBUG` (set to `0` in production)
-- `ALLOWED_HOSTS`
-- `EMAIL_HOST_USER`
-- `EMAIL_HOST_PASSWORD` (Gmail App Password)
-- `DEFAULT_FROM_EMAIL`
-- `ADMIN_EMAIL`
+To send from `healing@singingbowlandgonghouse.com`:
 
-**Note**: For Gmail, you'll need to:
-1. Enable 2-factor authentication
-2. Generate an "App Password" (not your regular password)
-3. Use the app password in `EMAIL_HOST_PASSWORD`
+1. In Resend → **Domains** → add `singingbowlandgonghouse.com`
+2. Add the DNS records Resend shows (SPF, DKIM, optionally DMARC)
+3. Wait until the domain status is **Verified**
+4. Only then will production sends from that address succeed
+
+Until the domain is verified, Resend may only allow sending to your own account email (or from their onboarding address).
+
+### 3. Environment variables
+
+Copy `env.example` to `.env` and set:
+
+```
+RESEND_API_KEY=re_xxxxxxxx
+DEFAULT_FROM_EMAIL=healing@singingbowlandgonghouse.com
+ADMIN_EMAIL=healing@singingbowlandgonghouse.com
+```
+
+Also keep `SECRET_KEY`, `DEBUG`, and `ALLOWED_HOSTS` configured for your environment.
+
+Install the SDK (also listed in `requirements.txt`):
+
+```bash
+pip install resend
+```
+
+### 4. Testing
+
+```bash
+python manage.py test_email --to someone@example.com
+```
+
+Expect `SUCCESS` in the terminal. Check the recipient inbox (and spam).  
+Server logs (Gunicorn stdout) show Resend successes and failures.
+
+### 5. Booking emails
+
+When a booking is saved:
+
+- **Customer** receives HTML confirmation (`emails/booking_confirmation.html`)
+- **Admin** (`ADMIN_EMAIL`) receives HTML notification (`emails/booking_admin_notification.html`)
+
+Email runs in a background thread so the booking HTTP response is never blocked.  
+If Resend fails, the booking remains saved and the error is logged.
+
+Email service code: `services/email_service.py`
 
 ## Email Notifications
 
@@ -231,9 +269,10 @@ All static files are organized in `main/static/main/`:
 
 ### Email not sending
 
-1. Check email backend configuration in settings.py
-2. For production, verify SMTP credentials
-3. Check console output for email errors (in development mode)
+1. Confirm `RESEND_API_KEY` is set in `.env` / hosting env
+2. Confirm `singingbowlandgonghouse.com` is verified in the Resend dashboard
+3. Run `python manage.py test_email --to you@example.com`
+4. Check Gunicorn / server logs for Resend API errors
 
 ### Database errors
 

@@ -1,0 +1,28 @@
+Singing Bowl & Gong House — Booking Confirmation
+
+Dear {{ customer_name }},
+
+Thank you for your booking. We have received your request and will contact you shortly to confirm your session details.
+
+Booking Details
+---------------
+Booking ID:       #{{ booking_id }}
+Date:             {{ booking_date }}
+Time:             {{ booking_time }}
+Service:          {{ service }}
+Session Type:     {{ session_type }}
+Number of People: {{ number_of_people }}
+{% if course_selection %}Course:           {{ course_selection }}
+{% endif %}
+{% if notes %}
+Your Notes:
+{{ notes }}
+{% endif %}
+Business Contact
+----------------
+Email: {{ business_email }}
+{% if business_whatsapp %}WhatsApp: {{ business_whatsapp }}
+{% endif %}Website: singingbowlandgonghouse.com
+
+Warm regards,
+Singing Bowl & Gong House

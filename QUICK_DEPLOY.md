@@ -24,7 +24,9 @@ In Railway (or your hosting platform), add these:
 SECRET_KEY=your-secret-key-here
 DEBUG=False
 ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
-EMAIL_HOST_PASSWORD=your-gmail-app-password
+RESEND_API_KEY=re_xxxxxxxx
+DEFAULT_FROM_EMAIL=healing@singingbowlandgonghouse.com
+ADMIN_EMAIL=healing@singingbowlandgonghouse.com
 ```
 
 ### 4️⃣ Connect Domain

@@ -1,27 +1,17 @@
 from django.shortcuts import render, redirect
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
 
 import json
 import logging
-from threading import Thread
 
 from .forms import BookingForm
 from .models import Inquiry, Booking, InstrumentCategory, Instrument
-from .email_service import send_booking_emails
+from services.email_service import EmailService, send_test_email
 
 logger = logging.getLogger(__name__)
-
-
-# ASYNC EMAIL HANDLER (SAFE FOR GUNICORN)
-def send_emails_async(booking):
-    try:
-        logger.info("Email sending started")
-        send_booking_emails(booking)
-        logger.info("Email sending finished")
-    except Exception:
-        logger.exception("Email sending failed")
 
 
 # ======================================================
@@ -70,13 +60,11 @@ def booking(request):
         form = BookingForm(request.POST)
 
         if form.is_valid():
-            booking = form.save()
+            booking_obj = form.save()
+            logger.info("Booking created. booking_id=%s", booking_obj.pk)
 
-            Thread(
-                target=send_booking_emails,
-                args=(booking,),
-                daemon=True
-            ).start()
+            # Async dual-email via Resend — never blocks the booking response.
+            EmailService.send_booking_emails_async(booking_obj)
 
             messages.success(request, "Booking submitted successfully.")
             return redirect("main:success")
@@ -90,7 +78,6 @@ def booking(request):
     # GET to /booking/ (the URL is also listed in sitemap.xml, so search
     # engine crawlers were hitting the same crash).
     return render(request, "main/booking.html", {"form": form})
-
 
 
 # ======================================================
@@ -113,21 +100,17 @@ def api_booking(request):
         form = BookingForm(data)
 
         if not form.is_valid():
-            logger.warning("❌ Booking validation failed")
+            logger.warning("Booking validation failed")
             return JsonResponse({
                 "status": "error",
                 "errors": form.errors
             }, status=400)
 
-        booking = form.save()
-        logger.info(f"✅ Booking #{booking.id} saved")
+        booking_obj = form.save()
+        logger.info("Booking created. booking_id=%s", booking_obj.pk)
 
-        # 🔥 ASYNC EMAIL
-        Thread(
-            target=send_emails_async,
-            args=(booking,),
-            daemon=True
-        ).start()
+        # Async dual-email via Resend — never blocks the booking response.
+        EmailService.send_booking_emails_async(booking_obj)
 
         return JsonResponse({
             "status": "success",
@@ -135,27 +118,17 @@ def api_booking(request):
         })
 
     except Exception:
-        logger.exception("❌ API booking error")
+        logger.exception("API booking error")
         return JsonResponse({
             "status": "error",
             "message": "Server error"
         }, status=500)
 
 
-from django.http import HttpResponse
-from django.core.mail import send_mail
-from django.conf import settings
-
-
 def test_email(request):
-    try:
-        send_mail(
-            "Test Email",
-            "SendGrid is working 🚀",
-            settings.DEFAULT_FROM_EMAIL,
-            ["healing@singingbowlandgonghouse.com"],
-            fail_silently=False,
-        )
-        return HttpResponse("✅ Email sent successfully")
-    except Exception as e:
-        return HttpResponse(f"❌ Error: {str(e)}")
+    """HTTP smoke test for Resend (admin mailbox)."""
+    recipient = settings.ADMIN_EMAIL or "healing@singingbowlandgonghouse.com"
+    ok = send_test_email(recipient)
+    if ok:
+        return HttpResponse("Email sent successfully via Resend")
+    return HttpResponse("Error: Resend test email failed (see server logs)", status=500)

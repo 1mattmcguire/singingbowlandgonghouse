@@ -596,22 +596,24 @@ function handleBookingSubmit(e) {
     // Fallback: submit directly to Django endpoint if api.js isn't available
     // This prevents "API utilities not loaded" from blocking bookings when api.js fails to load.
     const fallbackEndpoint = '/api/bookings/public/';
+    // Field names must match BookingForm / Booking model (name, service, booking_date).
     const fallbackPayload = {
-      service_type: (bookingData.serviceType === 'Courses & Trainings')
+      service: (bookingData.serviceType === 'Courses & Trainings')
         ? (bookingData.courseSelection && bookingData.courseSelection.includes('Gong')
           ? 'gong'
           : bookingData.courseSelection && bookingData.courseSelection.includes('Handpan')
             ? 'handpan'
             : 'singing_bowl')
         : (bookingData.sessionType === 'Group Session' ? 'group' : 'personal'),
-      enrollment_date: bookingData.preferredDate,
-      full_name: bookingData.fullName,
+      booking_date: bookingData.preferredDate,
+      name: bookingData.fullName,
       email: bookingData.email,
       phone: bookingData.phone,
       age: parseInt(bookingData.age) || null,
       session_type: bookingData.sessionType || null,
       course_selection: bookingData.courseSelection || null,
       medical_condition: bookingData.medicalCondition || null,
+      message: '',
     };
 
     // Reset submitting flag

@@ -138,43 +138,78 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ============================
-# Email Configuration (Gmail SMTP)
+# Email Configuration (Resend API — no SMTP)
 # ============================
-# Gmail App Password setup:
-# 1) Enable 2-Step Verification on your Google account.
-# 2) Open Google Account -> Security -> App passwords.
-# 3) Generate an app password for "Mail".
-# 4) Set EMAIL_HOST_PASSWORD to that app password (not your Gmail login password).
-# Secure env variables:
-# EMAIL_HOST_USER=your-email@gmail.com
-# EMAIL_HOST_PASSWORD=your-16-char-app-password
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
-
-# Email addresses
+# Required .env:
+#   RESEND_API_KEY, DEFAULT_FROM_EMAIL, ADMIN_EMAIL
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL",
-    "healing@singingbowlandgonghouse.com"
+    "healing@singingbowlandgonghouse.com",
 ).strip()
+SERVER_EMAIL = os.getenv("SERVER_EMAIL", DEFAULT_FROM_EMAIL).strip()
 
 ADMIN_EMAIL = os.getenv(
     "ADMIN_EMAIL",
-    DEFAULT_FROM_EMAIL
+    "healing@singingbowlandgonghouse.com",
 ).strip()
+ADMINS = [
+    ("Site Admin", addr)
+    for addr in _env_csv("ADMINS", ADMIN_EMAIL)
+]
+
+# WhatsApp Configuration
+ADMIN_WHATSAPP_NUMBER = os.getenv("ADMIN_WHATSAPP_NUMBER", "+9779843213802").strip()
+
+# Console backend only for Django internals. App emails use Resend SDK.
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # ============================
 # Validation (Production Safety)
 # ============================
-if not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD:
-    raise ImproperlyConfigured("EMAIL_HOST_USER and EMAIL_HOST_PASSWORD are required.")
+if not RESEND_API_KEY:
+    raise ImproperlyConfigured("RESEND_API_KEY is required.")
 
-
-# WhatsApp Configuration
-ADMIN_WHATSAPP_NUMBER = os.getenv("ADMIN_WHATSAPP_NUMBER", "+9779843213802").strip()
+# ============================
+# LOGGING (Resend errors → gunicorn stdout/stderr)
+# ============================
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "[{asctime}] {levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+    "loggers": {
+        "main": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "services": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
 
 # Security Settings for Production
 if not DEBUG:

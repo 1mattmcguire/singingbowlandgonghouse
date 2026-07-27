@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Confirmation</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f1ea;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #2c2416;
+      line-height: 1.6;
+    }
+    .wrapper {
+      width: 100%;
+      padding: 24px 12px;
+      background: #f5f1ea;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e0d5c4;
+    }
+    .header {
+      background: #3d2f1f;
+      color: #f5e6c8;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: normal;
+      letter-spacing: 0.5px;
+    }
+    .header p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      opacity: 0.85;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .body {
+      padding: 28px 24px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+    }
+    .greeting {
+      font-size: 16px;
+      margin: 0 0 16px;
+    }
+    .intro {
+      margin: 0 0 24px;
+      color: #4a3f32;
+    }
+    .details {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 24px;
+    }
+    .details th,
+    .details td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee5d8;
+      font-size: 14px;
+      vertical-align: top;
+    }
+    .details th {
+      width: 40%;
+      color: #6b5a45;
+      font-weight: 600;
+      background: #faf7f2;
+    }
+    .details td {
+      color: #2c2416;
+    }
+    .notes {
+      background: #faf7f2;
+      padding: 14px 16px;
+      margin: 0 0 24px;
+      border-left: 3px solid #c4a574;
+      font-size: 14px;
+    }
+    .contact {
+      border-top: 1px solid #eee5d8;
+      padding-top: 20px;
+      font-size: 14px;
+      color: #4a3f32;
+    }
+    .contact strong {
+      color: #2c2416;
+    }
+    .footer {
+      background: #faf7f2;
+      padding: 16px 24px;
+      text-align: center;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      color: #8a7a66;
+    }
+    @media only screen and (max-width: 620px) {
+      .body { padding: 20px 16px; }
+      .header { padding: 22px 16px; }
+      .details th, .details td { display: block; width: 100%; }
+      .details th { border-bottom: none; padding-bottom: 2px; }
+      .details td { padding-top: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="container">
+      <div class="header">
+        <h1>Singing Bowl &amp; Gong House</h1>
+        <p>Booking Confirmation</p>
+      </div>
+      <div class="body">
+        <p class="greeting">Dear {{ customer_name }},</p>
+        <p class="intro">
+          Thank you for your booking. We have received your request and will
+          contact you shortly to confirm your session details.
+        </p>
+
+        <table class="details" role="presentation" cellpadding="0" cellspacing="0">
+          <tr>
+            <th>Booking ID</th>
+            <td>#{{ booking_id }}</td>
+          </tr>
+          <tr>
+            <th>Date</th>
+            <td>{{ booking_date }}</td>
+          </tr>
+          <tr>
+            <th>Time</th>
+            <td>{{ booking_time }}</td>
+          </tr>
+          <tr>
+            <th>Service</th>
+            <td>{{ service }}</td>
+          </tr>
+          <tr>
+            <th>Session Type</th>
+            <td>{{ session_type }}</td>
+          </tr>
+          <tr>
+            <th>Number of People</th>
+            <td>{{ number_of_people }}</td>
+          </tr>
+          {% if course_selection %}
+          <tr>
+            <th>Course</th>
+            <td>{{ course_selection }}</td>
+          </tr>
+          {% endif %}
+        </table>
+
+        {% if notes %}
+        <div class="notes">
+          <strong>Your Notes:</strong><br>
+          {{ notes|linebreaksbr }}
+        </div>
+        {% endif %}
+
+        <div class="contact">
+          <strong>Business Contact</strong><br>
+          Email: <a href="mailto:{{ business_email }}">{{ business_email }}</a><br>
+          {% if business_whatsapp %}
+          WhatsApp: {{ business_whatsapp }}<br>
+          {% endif %}
+          Website: singingbowlandgonghouse.com
+        </div>
+      </div>
+      <div class="footer">
+        Warm regards,<br>
+        Singing Bowl &amp; Gong House
+      </div>
+    </div>
+  </div>
+</body>
+</html>
