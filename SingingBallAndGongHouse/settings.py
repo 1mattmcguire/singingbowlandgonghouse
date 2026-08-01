@@ -1,5 +1,7 @@
-from pathlib import Path
 import os
+from pathlib import Path
+
+import dj_database_url
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
 
@@ -16,6 +18,21 @@ def _env_bool(name, default="0"):
 
 def _env_csv(name, default=""):
     return [x.strip() for x in os.getenv(name, default).split(",") if x.strip()]
+
+
+def _database_settings(debug, database_url):
+    if database_url:
+        return {"default": dj_database_url.parse(database_url)}
+
+    if debug:
+        return {
+            "default": {
+                "ENGINE": "django.db.backends.sqlite3",
+                "NAME": BASE_DIR / "db.sqlite3",
+            }
+        }
+
+    raise ImproperlyConfigured("DATABASE_URL is required when DEBUG=False")
 
 # ---------------------------
 # CORE SETTINGS
@@ -92,12 +109,10 @@ TEMPLATES = [
 # ---------------------------
 # DATABASE
 # ---------------------------
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+DATABASES = _database_settings(
+    debug=DEBUG,
+    database_url=os.getenv("DATABASE_URL", "").strip(),
+)
 
 # ---------------------------
 # PASSWORD VALIDATION
