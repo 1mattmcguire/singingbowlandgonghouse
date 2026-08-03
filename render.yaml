@@ -3,8 +3,8 @@ services:
     name: singingbowlandgonghouse
     env: python
     buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
-    # Run migrations automatically on each deploy/start, then run gunicorn
-    startCommand: "python manage.py migrate && gunicorn SingingBallAndGongHouse.wsgi:application"
+    # Run migrations + sync Handpan gallery media from tracked static, then gunicorn
+    startCommand: "python manage.py migrate && python manage.py sync_handpan_gallery && gunicorn SingingBallAndGongHouse.wsgi:application"
     envVars:
       - key: DEBUG
         value: "0"
