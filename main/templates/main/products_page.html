@@ -43,13 +43,15 @@
             "name": "{{ instrument.name|escapejs }}",
             "description": "{{ instrument.description|escapejs }}",
             "category": "{{ subcategory.name|escapejs }}",
+            {% if instrument.image %}
+            "image": "{{ instrument.image.url|escapejs }}",
+            {% else %}
             {% with first_related_image=instrument.images.all|first %}
             {% if first_related_image and first_related_image.image %}
             "image": "{{ first_related_image.image.url|escapejs }}",
-            {% elif instrument.image %}
-            "image": "{{ instrument.image.url|escapejs }}",
             {% endif %}
             {% endwith %}
+            {% endif %}
             {% if instrument.material %}"material": "{{ instrument.material|escapejs }}",{% endif %}
             {% if instrument.size %}"size": "{{ instrument.size|escapejs }}",{% endif %}
             {% if instrument.weight %}"weight": "{{ instrument.weight|escapejs }}",{% endif %}
@@ -83,15 +85,17 @@
           </script>
           <div class="product-card-simple">
             <div class="product-card-image">
+              {% if instrument.image %}
+              <img src="{{ instrument.image.url }}" alt="{{ instrument.name }}" loading="lazy">
+              {% else %}
               {% with first_related_image=instrument.images.all|first %}
               {% if first_related_image and first_related_image.image %}
               <img src="{{ first_related_image.image.url }}" alt="{{ instrument.name }}" loading="lazy">
-              {% elif instrument.image %}
-              <img src="{{ instrument.image.url }}" alt="{{ instrument.name }}" loading="lazy">
               {% else %}
               <div class="product-card-placeholder">No image</div>
               {% endif %}
               {% endwith %}
+              {% endif %}
             </div>
             <div class="product-card-body">
               <h3 class="product-card-title">{{ instrument.name }}</h3>

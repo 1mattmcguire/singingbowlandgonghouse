@@ -21,10 +21,10 @@ SOURCE_DIR = (
     Path(settings.BASE_DIR) / "main" / "static" / "main" / "images" / "instruments"
 )
 
-# Main product-card / modal hero image (must be first gallery thumb)
+# Primary product image (Instrument.image) — card, modal hero, JSON-LD
 MAIN_IMAGE = "handpan_main.jpg"
 
-# Additional gallery images (order after main)
+# Additional gallery images (InstrumentImage rows)
 GALLERY_IMAGES = [
     "DSC02090.jpg",
     "DSC02088.jpg",
@@ -98,7 +98,11 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"  updated main image: {src.name}"))
 
     def _ensure_first_gallery_image(self, instrument, src: Path):
-        """Product card uses the first InstrumentImage; keep it as the main photo."""
+        """Keep a matching InstrumentImage row for the primary photo (optional mirror).
+
+        Cards/modals prefer Instrument.image; gallery helpers skip this row when
+        it duplicates the primary file so it is not shown twice.
+        """
         first = instrument.images.order_by("id").first()
         if first and first.image and Path(first.image.name).name.lower() == src.name.lower():
             self.stdout.write(f"  first gallery ok: {src.name}")

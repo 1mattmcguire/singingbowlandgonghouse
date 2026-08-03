@@ -7,23 +7,33 @@ register = template.Library()
 
 @register.filter
 def instrument_gallery_images(instrument):
-    """Return gallery images from InstrumentImage related objects for one instrument."""
+    """Return gallery images: Instrument.image first, then InstrumentImage entries."""
     return _get_gallery_images(instrument)
 
 
 def _get_gallery_images(instrument):
-    """Return [{url, alt}] from instrument.images.all(); fallback only to instrument.image."""
+    """Return [{url, alt}] with Instrument.image first, then unique InstrumentImage rows.
+
+    Instrument.image is the primary product image. InstrumentImage entries are
+    additional gallery images. Duplicates of the primary image are skipped.
+    """
     result = []
     alt = getattr(instrument, "name", "")
-    images_rel = getattr(instrument, "images", None)
+    primary_name = None
 
+    if getattr(instrument, "image", None) and instrument.image:
+        primary_name = instrument.image.name
+        result.append({"url": instrument.image.url, "alt": alt})
+
+    images_rel = getattr(instrument, "images", None)
     if images_rel is not None and hasattr(images_rel, "all"):
         for related in images_rel.all():
-            if related and getattr(related, "image", None) and related.image:
-                result.append({"url": related.image.url, "alt": alt})
-
-    if not result and getattr(instrument, "image", None) and instrument.image:
-        result.append({"url": instrument.image.url, "alt": alt})
+            if not (related and getattr(related, "image", None) and related.image):
+                continue
+            # Skip gallery rows that are the same file as Instrument.image
+            if primary_name and related.image.name == primary_name:
+                continue
+            result.append({"url": related.image.url, "alt": alt})
 
     return result
 
@@ -66,7 +76,7 @@ def ordered_instruments(subcategory):
 def instrument_json(instrument):
     """Serialize one instrument for modal rendering with instrument-scoped gallery images."""
     gallery = _get_gallery_images(instrument)
-    main_image = gallery[0]["url"] if gallery else (instrument.image.url if instrument.image else "")
+    main_image = gallery[0]["url"] if gallery else ""
     data = {
         "id": instrument.id,
         "name": instrument.name,
