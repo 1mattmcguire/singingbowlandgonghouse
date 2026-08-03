@@ -8,6 +8,7 @@ InstrumentImage rows so production matches after deploy.
 
 Run: python manage.py sync_handpan_gallery
 """
+import re
 from pathlib import Path
 
 from django.conf import settings
@@ -63,34 +64,40 @@ class Command(BaseCommand):
         else:
             self.stderr.write(self.style.WARNING(f"Missing main image: {main_path.name}"))
 
-        existing_names = {
-            Path(img.image.name).name.lower()
-            for img in instrument.images.all()
-            if img.image
-        }
-
         added = 0
+        restored = 0
         for filename in GALLERY_IMAGES:
             src = SOURCE_DIR / filename
             if not src.is_file():
                 self.stderr.write(self.style.WARNING(f"Missing: {filename}"))
                 continue
-            if filename.lower() in existing_names:
+
+            existing = self._find_matching_gallery_image(instrument, filename)
+            if existing and self._image_exists(existing.image):
                 self.stdout.write(f"  skip (exists): {filename}")
                 continue
+
+            if existing:
+                self._replace_gallery_image(existing, src)
+                restored += 1
+                continue
+
             self._add_gallery_image(instrument, src)
-            existing_names.add(filename.lower())
             added += 1
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Done. Added {added} image(s). Gallery count: {instrument.images.count()}"
+                "Done. "
+                f"Added {added} image(s), restored {restored} image(s). "
+                f"Gallery count: {instrument.images.count()}"
             )
         )
 
     def _set_main_image(self, instrument, src: Path):
-        current = Path(instrument.image.name).name.lower() if instrument.image else ""
-        if current == src.name.lower():
+        current = instrument.image.name if instrument.image else ""
+        if self._logical_name_matches(current, src.name) and self._image_exists(
+            instrument.image
+        ):
             self.stdout.write(f"  main image ok: {src.name}")
             return
         with src.open("rb") as f:
@@ -100,16 +107,17 @@ class Command(BaseCommand):
     def _ensure_first_gallery_image(self, instrument, src: Path):
         """Product card uses the first InstrumentImage; keep it as the main photo."""
         first = instrument.images.order_by("id").first()
-        if first and first.image and Path(first.image.name).name.lower() == src.name.lower():
+        if (
+            first
+            and first.image
+            and self._logical_name_matches(first.image.name, src.name)
+            and self._image_exists(first.image)
+        ):
             self.stdout.write(f"  first gallery ok: {src.name}")
             return
 
         if first:
-            with src.open("rb") as f:
-                first.image.save(src.name, File(f), save=True)
-            self.stdout.write(
-                self.style.SUCCESS(f"  updated first gallery image: {src.name}")
-            )
+            self._replace_gallery_image(first, src, message_prefix="updated first gallery image")
             return
 
         self._add_gallery_image(instrument, src)
@@ -119,3 +127,31 @@ class Command(BaseCommand):
             img = InstrumentImage(instrument=instrument)
             img.image.save(src.name, File(f), save=True)
         self.stdout.write(self.style.SUCCESS(f"  added gallery: {src.name} (id={img.id})"))
+
+    def _replace_gallery_image(self, image_obj, src: Path, message_prefix="restored gallery"):
+        with src.open("rb") as f:
+            image_obj.image.save(src.name, File(f), save=True)
+        self.stdout.write(self.style.SUCCESS(f"  {message_prefix}: {src.name} (id={image_obj.id})"))
+
+    def _find_matching_gallery_image(self, instrument, filename):
+        for image_obj in instrument.images.order_by("id"):
+            if image_obj.image and self._logical_name_matches(image_obj.image.name, filename):
+                return image_obj
+        return None
+
+    def _image_exists(self, image_field):
+        return bool(
+            image_field
+            and getattr(image_field, "name", "")
+            and image_field.storage.exists(image_field.name)
+        )
+
+    def _logical_name_matches(self, actual_name, expected_name):
+        actual = Path(actual_name).name
+        expected = Path(expected_name)
+        pattern = (
+            rf"^{re.escape(expected.stem)}"
+            rf"(?:_[A-Za-z0-9]{{7}})?"
+            rf"{re.escape(expected.suffix)}$"
+        )
+        return re.match(pattern, actual, re.IGNORECASE) is not None
