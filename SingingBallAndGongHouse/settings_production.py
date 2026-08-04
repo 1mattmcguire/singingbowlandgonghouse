@@ -164,11 +164,9 @@ ADMIN_WHATSAPP_NUMBER = os.getenv("ADMIN_WHATSAPP_NUMBER", "+9779843213802").str
 # Console backend only for Django internals. App emails use Resend SDK.
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-# ============================
-# Validation (Production Safety)
-# ============================
-if not RESEND_API_KEY:
-    raise ImproperlyConfigured("RESEND_API_KEY is required.")
+# Keep email misconfiguration from taking the whole site down. The booking flow
+# is intentionally resilient to mail failures, and services.email_service
+# already logs and skips sends until RESEND_API_KEY is configured.
 
 # ============================
 # LOGGING (Resend errors → gunicorn stdout/stderr)
