@@ -5,6 +5,7 @@ Import this in your main settings.py or use environment variables.
 
 import os
 from pathlib import Path
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -81,26 +82,19 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'SingingBallAndGongHouse.wsgi.application'
 
-# Database - Use PostgreSQL in production
-# For SQLite (development only):
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+# Database - production must use an explicit DATABASE_URL so deploys do not
+# silently fall back to ephemeral SQLite storage.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if not DATABASE_URL:
+    raise ImproperlyConfigured("DATABASE_URL is required for production settings.")
 
-# For PostgreSQL (production - uncomment and configure):
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': config('DB_NAME', default=''),
-#         'USER': config('DB_USER', default=''),
-#         'PASSWORD': config('DB_PASSWORD', default=''),
-#         'HOST': config('DB_HOST', default='localhost'),
-#         'PORT': config('DB_PORT', default='5432'),
-#     }
-# }
+DATABASES = {
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=not DEBUG,
+    )
+}
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
