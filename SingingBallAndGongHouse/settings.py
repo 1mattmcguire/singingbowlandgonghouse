@@ -1,5 +1,7 @@
-from pathlib import Path
 import os
+from pathlib import Path
+
+import dj_database_url
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
 
@@ -30,7 +32,13 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured("SECRET_KEY is required")
 
-ALLOWED_HOSTS = _env_csv("ALLOWED_HOSTS", "127.0.0.1,localhost")
+ALLOWED_HOSTS = _env_csv(
+    "ALLOWED_HOSTS",
+    "127.0.0.1,localhost" if DEBUG else "",
+)
+
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("ALLOWED_HOSTS is required when DEBUG=False")
 
 # ---------------------------
 # INSTALLED APPS (FIXED)
@@ -92,12 +100,29 @@ TEMPLATES = [
 # ---------------------------
 # DATABASE
 # ---------------------------
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+def _database_settings():
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if database_url:
+        return {
+            "default": dj_database_url.parse(
+                database_url,
+                conn_max_age=600,
+                ssl_require=not DEBUG,
+            )
+        }
+
+    if DEBUG:
+        return {
+            "default": {
+                "ENGINE": "django.db.backends.sqlite3",
+                "NAME": BASE_DIR / "db.sqlite3",
+            }
+        }
+
+    raise ImproperlyConfigured("DATABASE_URL is required when DEBUG=False")
+
+
+DATABASES = _database_settings()
 
 # ---------------------------
 # PASSWORD VALIDATION
@@ -204,6 +229,7 @@ LOGGING = {
 # SECURITY (PRODUCTION)
 # ---------------------------
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
