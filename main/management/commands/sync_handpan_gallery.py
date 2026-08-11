@@ -59,7 +59,6 @@ class Command(BaseCommand):
         main_path = SOURCE_DIR / MAIN_IMAGE
         if main_path.is_file():
             self._set_main_image(instrument, main_path)
-            self._ensure_first_gallery_image(instrument, main_path)
         else:
             self.stderr.write(self.style.WARNING(f"Missing main image: {main_path.name}"))
 
@@ -96,27 +95,6 @@ class Command(BaseCommand):
         with src.open("rb") as f:
             instrument.image.save(src.name, File(f), save=True)
         self.stdout.write(self.style.SUCCESS(f"  updated main image: {src.name}"))
-
-    def _ensure_first_gallery_image(self, instrument, src: Path):
-        """Keep a matching InstrumentImage row for the primary photo (optional mirror).
-
-        Cards/modals prefer Instrument.image; gallery helpers skip this row when
-        it duplicates the primary file so it is not shown twice.
-        """
-        first = instrument.images.order_by("id").first()
-        if first and first.image and Path(first.image.name).name.lower() == src.name.lower():
-            self.stdout.write(f"  first gallery ok: {src.name}")
-            return
-
-        if first:
-            with src.open("rb") as f:
-                first.image.save(src.name, File(f), save=True)
-            self.stdout.write(
-                self.style.SUCCESS(f"  updated first gallery image: {src.name}")
-            )
-            return
-
-        self._add_gallery_image(instrument, src)
 
     def _add_gallery_image(self, instrument, src: Path):
         with src.open("rb") as f:

@@ -169,14 +169,19 @@
       const itemId = String(item.id || item.name || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '-');
       const galleryInstanceId = 'gallery-' + itemId;
       const galleryImages = item.galleryImages || [];
-      const firstImg = galleryImages[0] || { url: item.image || fallbackImage, alt: item.name };
+      const firstImg = galleryImages[0] || {
+        url: item.image || fallbackImage,
+        safeUrl: item.safeImage || fallbackImage,
+        alt: item.name,
+        safeAlt: item.safeName || ''
+      };
       const galleryHTML = galleryImages.length > 0 ? `
         <div class="modal-gallery-section">
           <h4 class="details-section-title">Gallery</h4>
           <div class="modal-gallery-grid" data-gallery-id="${galleryInstanceId}">
             ${galleryImages.map(function(img, i) {
-              const src = (img.url || fallbackImage).replace(/'/g, "&#39;");
-              const alt = (img.alt || item.name).replace(/"/g, '&quot;');
+              const src = img.safeUrl || fallbackImage;
+              const alt = img.safeAlt || item.safeName || '';
               return '<div class="gallery-item' + (i === 0 ? ' active' : '') + '" data-gallery-id="' + galleryInstanceId + '" data-image-src="' + src + '" data-image-alt="' + alt + '">' +
                 '<img src="' + src + '" alt="' + alt + '" class="gallery-image thumbnail-img" data-image-src="' + src + '" onerror="this.onerror=null;this.src=\'' + fallbackImage + '\'">' +
                 '</div>';
@@ -188,25 +193,25 @@
         '<div class="modal-content instrument-gallery-instance" data-gallery-id="' + galleryInstanceId + '">' +
           '<div class="modal-image-section">' +
             '<div class="modal-image-wrapper">' +
-              '<img src="' + (firstImg.url || fallbackImage).replace(/'/g, "&#39;") + '" class="modal-image main-image" alt="' + (item.name || '').replace(/"/g, '&quot;') + '" onerror="this.onerror=null;this.src=\'' + fallbackImage + '\'">' +
+              '<img src="' + (firstImg.safeUrl || fallbackImage) + '" class="modal-image main-image" alt="' + (firstImg.safeAlt || item.safeName || '') + '" onerror="this.onerror=null;this.src=\'' + fallbackImage + '\'">' +
             '</div>' +
           '</div>' +
           '<div class="modal-text-section">' +
-            '<div class="modal-header-section"><h2 class="modal-title">' + (item.name || '').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</h2></div>' +
+            '<div class="modal-header-section"><h2 class="modal-title">' + (item.safeName || '') + '</h2></div>' +
             '<div class="modal-details-section">' +
               '<h4 class="details-section-title">Details</h4>' +
               '<div class="details-info">' +
                 '<div class="details-row">' +
-                  '<div class="detail-item"><p><b>Material:</b> ' + (item.material || '-') + '</p></div>' +
-                  '<div class="detail-item"><p><b>Size:</b> ' + (item.size || '-') + '</p></div>' +
+                  '<div class="detail-item"><p><b>Material:</b> ' + (item.safeMaterial || '-') + '</p></div>' +
+                  '<div class="detail-item"><p><b>Size:</b> ' + (item.safeSize || '-') + '</p></div>' +
                 '</div>' +
                 '<div class="details-row">' +
-                  '<div class="detail-item"><p><b>Weight:</b> ' + (item.weight || '-') + '</p></div>' +
-                  '<div class="detail-item"><p><b>Note:</b> ' + (item.note || '-') + '</p></div>' +
+                  '<div class="detail-item"><p><b>Weight:</b> ' + (item.safeWeight || '-') + '</p></div>' +
+                  '<div class="detail-item"><p><b>Note:</b> ' + (item.safeNote || '-') + '</p></div>' +
                 '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="modal-description-section"><h4 class="details-section-title">Description</h4><p class="modal-description">' + (item.description || 'No description available.').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p></div>' +
+            '<div class="modal-description-section"><h4 class="details-section-title">Description</h4><p class="modal-description">' + (item.safeDescription || 'No description available.') + '</p></div>' +
             galleryHTML +
             '<div class="modal-actions"><a class="modal-btn whatsapp-btn" target="_blank" href="https://wa.me/9779843213802?text=' + encodeURIComponent('Hello, tell me about ' + item.name) + '"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a></div>' +
           '</div>' +
