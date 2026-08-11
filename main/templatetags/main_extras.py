@@ -1,5 +1,6 @@
 import json
 from django import template
+from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
 register = template.Library()
@@ -36,6 +37,27 @@ def _get_gallery_images(instrument):
             result.append({"url": related.image.url, "alt": alt})
 
     return result
+
+
+def _modal_safe_text(value):
+    """Escape text that will later be concatenated into modal HTML."""
+    return str(escape(value or ""))
+
+
+def _serialized_gallery_images(gallery):
+    serialized = []
+    for image in gallery:
+        url = image.get("url", "") or ""
+        alt = image.get("alt", "") or ""
+        serialized.append(
+            {
+                "url": url,
+                "safeUrl": _modal_safe_text(url),
+                "alt": alt,
+                "safeAlt": _modal_safe_text(alt),
+            }
+        )
+    return serialized
 
 
 OLD_SINGING_BOWLS_ORDER = [
@@ -75,17 +97,30 @@ def ordered_instruments(subcategory):
 @register.filter
 def instrument_json(instrument):
     """Serialize one instrument for modal rendering with instrument-scoped gallery images."""
-    gallery = _get_gallery_images(instrument)
+    gallery = _serialized_gallery_images(_get_gallery_images(instrument))
     main_image = gallery[0]["url"] if gallery else ""
+    safe_main_image = gallery[0]["safeUrl"] if gallery else ""
+    description = instrument.description or ""
+    material = (instrument.material or "").strip() or "-"
+    weight = (instrument.weight or "").strip() or "-"
+    size = (instrument.size or "").strip() or "-"
+    note = (instrument.note or "").strip() or "-"
     data = {
         "id": instrument.id,
         "name": instrument.name,
+        "safeName": _modal_safe_text(instrument.name),
         "image": main_image,
-        "description": instrument.description or "",
-        "material": (instrument.material or "").strip() or "-",
-        "weight": (instrument.weight or "").strip() or "-",
-        "size": (instrument.size or "").strip() or "-",
-        "note": (instrument.note or "").strip() or "-",
+        "safeImage": safe_main_image,
+        "description": description,
+        "safeDescription": _modal_safe_text(description),
+        "material": material,
+        "safeMaterial": _modal_safe_text(material),
+        "weight": weight,
+        "safeWeight": _modal_safe_text(weight),
+        "size": size,
+        "safeSize": _modal_safe_text(size),
+        "note": note,
+        "safeNote": _modal_safe_text(note),
         "galleryImages": gallery,
     }
     serialized = json.dumps(data).replace("'", "&#39;")
