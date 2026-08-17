@@ -24,6 +24,10 @@ SOURCE_DIR = (
 # Primary product image (Instrument.image) — card, modal hero, JSON-LD
 MAIN_IMAGE = "handpan_main.jpg"
 
+# The command is auto-run on deploy, so target resolution must be deterministic.
+HANDPAN_SUBCATEGORY_SLUG = "handpans"
+CANONICAL_HANDPAN_NAME = "Handpan - Harmonic Series"
+
 # Additional gallery images (InstrumentImage rows)
 GALLERY_IMAGES = [
     "DSC02090.jpg",
@@ -41,13 +45,16 @@ GALLERY_IMAGES = [
 class Command(BaseCommand):
     help = "Sync Handpan main + gallery images from static into media/DB"
 
-    def handle(self, *args, **options):
-        instrument = (
-            Instrument.objects.filter(name__iexact="Handpan").first()
-            or Instrument.objects.filter(name__icontains="Handpan").first()
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--instrument-id",
+            type=int,
+            help="Explicit Instrument id to sync when multiple Handpan rows exist.",
         )
+
+    def handle(self, *args, **options):
+        instrument = self._get_target_instrument(options.get("instrument_id"))
         if not instrument:
-            self.stderr.write(self.style.ERROR("Handpan instrument not found"))
             return
 
         if not SOURCE_DIR.is_dir():
@@ -87,6 +94,48 @@ class Command(BaseCommand):
                 f"Done. Added {added} image(s). Gallery count: {instrument.images.count()}"
             )
         )
+
+    def _get_target_instrument(self, instrument_id=None):
+        if instrument_id is not None:
+            instrument = Instrument.objects.filter(pk=instrument_id).first()
+            if not instrument:
+                self.stderr.write(
+                    self.style.ERROR(f"Instrument id={instrument_id} not found")
+                )
+            return instrument
+
+        handpans = list(
+            Instrument.objects.select_related("subcategory")
+            .filter(subcategory__slug=HANDPAN_SUBCATEGORY_SLUG)
+            .order_by("id")
+        )
+        if not handpans:
+            self.stderr.write(
+                self.style.ERROR(
+                    "Handpan instrument not found in subcategory "
+                    f"'{HANDPAN_SUBCATEGORY_SLUG}'"
+                )
+            )
+            return None
+
+        if len(handpans) == 1:
+            return handpans[0]
+
+        canonical_matches = [
+            instrument
+            for instrument in handpans
+            if instrument.name.strip().lower() == CANONICAL_HANDPAN_NAME.lower()
+        ]
+        if len(canonical_matches) == 1:
+            return canonical_matches[0]
+
+        self.stderr.write(
+            self.style.ERROR(
+                "Multiple Handpan instruments found; rerun with --instrument-id "
+                "to avoid overwriting the wrong product."
+            )
+        )
+        return None
 
     def _set_main_image(self, instrument, src: Path):
         current = Path(instrument.image.name).name.lower() if instrument.image else ""
