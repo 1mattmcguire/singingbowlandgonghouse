@@ -11,6 +11,21 @@ def instrument_gallery_images(instrument):
     return _get_gallery_images(instrument)
 
 
+def _file_exists(field_file):
+    name = getattr(field_file, "name", "")
+    if not name:
+        return False
+
+    storage = getattr(field_file, "storage", None)
+    if storage is None:
+        return False
+
+    try:
+        return storage.exists(name)
+    except Exception:
+        return False
+
+
 def _get_gallery_images(instrument):
     """Return [{url, alt}] with Instrument.image first, then unique InstrumentImage rows.
 
@@ -21,7 +36,7 @@ def _get_gallery_images(instrument):
     alt = getattr(instrument, "name", "")
     primary_name = None
 
-    if getattr(instrument, "image", None) and instrument.image:
+    if getattr(instrument, "image", None) and instrument.image and _file_exists(instrument.image):
         primary_name = instrument.image.name
         result.append({"url": instrument.image.url, "alt": alt})
 
@@ -29,6 +44,8 @@ def _get_gallery_images(instrument):
     if images_rel is not None and hasattr(images_rel, "all"):
         for related in images_rel.all():
             if not (related and getattr(related, "image", None) and related.image):
+                continue
+            if not _file_exists(related.image):
                 continue
             # Skip gallery rows that are the same file as Instrument.image
             if primary_name and related.image.name == primary_name:
