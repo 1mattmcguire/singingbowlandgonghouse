@@ -10,6 +10,8 @@ class BookingForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        service = cleaned_data.get("service")
+        session_type = cleaned_data.get("session_type")
 
         required_fields = [
             "name",
@@ -17,7 +19,6 @@ class BookingForm(forms.ModelForm):
             "phone",
             "service",
             "booking_date",
-            "session_type",
         ]
 
         missing = [f for f in required_fields if not cleaned_data.get(f)]
@@ -26,6 +27,12 @@ class BookingForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Please fill all required fields before submitting the form."
             )
+
+        if not session_type:
+            if service == "personal":
+                cleaned_data["session_type"] = "One to One"
+            elif service == "group":
+                cleaned_data["session_type"] = "Group Session"
 
         return cleaned_data
     

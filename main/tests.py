@@ -1,6 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from .models import Booking
+
 
 class BookingViewTests(TestCase):
     """Regression tests for the public booking view."""
@@ -23,3 +25,43 @@ class BookingViewTests(TestCase):
         response = self.client.post(reverse("main:booking"), data={})
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "main/booking.html")
+
+    def test_booking_post_without_session_type_derives_personal_session(self):
+        """Standalone /booking/ submissions should not fail when session_type is omitted."""
+        response = self.client.post(
+            reverse("main:booking"),
+            data={
+                "name": "Audit User",
+                "email": "audit@example.com",
+                "phone": "1234567890",
+                "service": "personal",
+                "booking_date": "2030-01-01",
+            },
+        )
+
+        self.assertRedirects(response, reverse("main:success"))
+        booking = Booking.objects.get(email="audit@example.com")
+        self.assertEqual(booking.service, "personal")
+        self.assertEqual(booking.session_type, "One to One")
+
+    def test_api_booking_without_session_type_derives_group_session(self):
+        """Public booking API should still save a group booking without session_type."""
+        response = self.client.post(
+            reverse("main:api_booking"),
+            data={
+                "name": "Group User",
+                "email": "group@example.com",
+                "phone": "1234567890",
+                "service": "group",
+                "booking_date": "2030-01-02",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertJSONEqual(
+            response.content,
+            {"status": "success", "message": "Booking submitted successfully."},
+        )
+        booking = Booking.objects.get(email="group@example.com")
+        self.assertEqual(booking.service, "group")
+        self.assertEqual(booking.session_type, "Group Session")
